@@ -1,1 +1,1 @@
-# The AdMob seller line goes here once the AdMob account exists
+google.com, pub-2118421513035361, DIRECT, f08c47fec0942fa0
