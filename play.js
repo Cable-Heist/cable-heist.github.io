@@ -83,14 +83,19 @@ for(const b of document.querySelectorAll('.rack button'))b.onclick=()=>{document
 
 const clock=()=>{const s=86400-Math.floor(Date.now()/1000)%86400;$('#clock').textContent=[s/3600,s/60%60,s%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':')};clock();setInterval(clock,1000);
 
-// one long cable from the vault to the last button
-const svg=$('#line'),ways=[...svg.querySelectorAll('path')],hook=$('#hook'),prize=$('#prize');let len=0,from=0,to=1;
+// One long cable from the vault to the last button. It is measured from the top of <main>, so nothing above can move it.
+// Phones get it fully drawn and it is never touched again; only a mouse-sized screen lets it grow while scrolling.
+const svg=$('#line'),ways=[...svg.querySelectorAll('path')],hook=$('#hook'),prize=$('#prize'),grows=!calm&&matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)').matches;let dots=[],len=0,top0=0,was=-1;
 function route(){
- const w=document.documentElement.clientWidth,y=e=>e.getBoundingClientRect().top+scrollY,tall=w<900,e=tall?8:Math.max(36,Math.min((w-1160)/4,w*.03)),L=e,R=w-e,b=['#mind','#courses','#hats','#daily','#join'].map(q=>y($(q))),end=y($('footer'))-(tall?66:84);
- let x=w/2,d=`M${x} ${b[0]-6}`,side=1,r=tall?16:44;const run=(yy,nx)=>{const s=Math.sign(nx-x);d+=`V${yy-r}Q${x} ${yy} ${x+s*r} ${yy}H${nx-s*r}Q${nx} ${yy} ${nx} ${yy+r}`;x=nx};
- run(b[0]+(tall?24:42),R);run(b[1],L);run(b[2],R);run(b[3],L);run(b[4],R);const s=-1;d+=`V${end-r}Q${x} ${end} ${x-r} ${end}H${w*(tall?.5:.72)}`;const z=tall?.6:1;prize.setAttribute('transform',`translate(${w*(tall?.5:.72)-(tall?98:172)} ${end-61*z}) scale(${z})`);
- svg.setAttribute('height',end+60);ways.forEach(p=>p.setAttribute('d',d));len=ways[0].getTotalLength();from=b[0];to=end;ways.forEach(p=>p.style.strokeDasharray=len+' '+len);slide()}
-function slide(){const room=document.documentElement.scrollHeight-innerHeight,want=calm||scrollY>=room-4?1e9:scrollY+innerHeight*(.72+.2*scrollY/room);let a=0,z=len;if(ways[0].getPointAtLength(len).y<=want)a=len;else{for(let i=0;i<18;i++){const m=(a+z)/2;if(ways[0].getPointAtLength(m).y<=want)a=m;else z=m}}
- ways.forEach(p=>p.style.strokeDashoffset=len-a);const p=ways[0].getPointAtLength(a),q=ways[0].getPointAtLength(Math.max(0,a-6)),r=Math.atan2(p.y-q.y,p.x-q.x)*180/Math.PI+90;hook.setAttribute('transform',`translate(${p.x} ${p.y}) rotate(${r}) scale(${innerWidth<900?.55:.85}) translate(-37 -72)`);hook.style.display=a<20?'none':''}
-addEventListener('scroll',()=>requestAnimationFrame(slide),{passive:true});new ResizeObserver(route).observe($('main'));
+ const main=$('main'),w=main.clientWidth,o=main.getBoundingClientRect().top,y=e=>e.getBoundingClientRect().top-o,tall=w<900,e=tall?8:Math.max(36,Math.min((w-1160)/4,w*.03)),L=e,R=w-e,b=['#mind','#courses','#hats','#daily','#join'].map(q=>y($(q))),end=y($('footer'))-(tall?66:84),stop=w*(tall?.5:.72);
+ let x=R,r=tall?16:44,d=`M-20 0H${R-r}Q${R} 0 ${R} ${r}`;const run=(yy,nx)=>{const s=Math.sign(nx-x);d+=`V${yy-r}Q${x} ${yy} ${x+s*r} ${yy}H${nx-s*r}Q${nx} ${yy} ${nx} ${yy+r}`;x=nx};
+ run(b[1],L);run(b[2],R);run(b[3],L);run(b[4],R);d+=`V${end-r}Q${x} ${end} ${x-r} ${end}H${stop}`;const z=tall?.6:1;
+ prize.setAttribute('transform',`translate(${stop-(tall?98:172)} ${end-61*z}) scale(${z})`);svg.setAttribute('height',end+60);ways.forEach(p=>p.setAttribute('d',d));top0=o+scrollY;
+ if(!grows){claws(stop,end,-90);return}
+ len=ways[0].getTotalLength();dots=[];for(let a=0;a<=len;a+=12){const p=ways[0].getPointAtLength(a);dots.push([p.x,p.y,a])}{const p=ways[0].getPointAtLength(len);dots.push([p.x,p.y,len])}ways.forEach(p=>p.style.strokeDasharray=len+' '+len);was=-1;slide()}
+const claws=(x,y,r)=>hook.setAttribute('transform',`translate(${x} ${y}) rotate(${r}) scale(${grows?.85:.55}) translate(-37 -72)`);
+function slide(){const room=document.documentElement.scrollHeight-innerHeight,want=scrollY>=room-4?1e9:scrollY-top0+innerHeight*(.72+.2*scrollY/room);let a=0,z=dots.length-1;while(a<z){const m=(a+z+1)>>1;if(dots[m][1]<=want)a=m;else z=m-1}
+ if(a===was)return;was=a;const p=dots[a],q=dots[Math.max(0,a-1)];ways.forEach(w=>w.style.strokeDashoffset=len-p[2]);claws(p[0],p[1],a?Math.atan2(p[1]-q[1],p[0]-q[0])*180/Math.PI+90:180);hook.style.display=a<2?'none':''}
+if(grows){let due=false;addEventListener('scroll',()=>{if(!due){due=true;requestAnimationFrame(()=>{due=false;slide()})}},{passive:true})}
+route();new ResizeObserver(route).observe($('main'));
 }
