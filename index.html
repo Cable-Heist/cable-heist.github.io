@@ -1,2 +1,122 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cable Heist</title><link rel="stylesheet" href="style.css">
-<main><img src="banner.png" alt="Cable Heist: a small robot reels in a diamond"><h1>Cable Heist</h1><p>A one-finger puzzle game about a small robot with a very long cable. For Android phones. Made by Not Otto.</p><p>Questions? Write to <a href="mailto:cableheist@gmail.com">cableheist@gmail.com</a>.</p><p><a href="privacy.html">Privacy policy</a></p></main></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cable Heist</title>
+<meta name="description" content="A one-finger puzzle game about a small robot with a very long cable. For Android, made by Not Otto.">
+<meta name="theme-color" content="#46548F">
+<meta property="og:title" content="Cable Heist">
+<meta property="og:description" content="A small robot, a very long cable and a vault full of loot. A puzzle game for Android.">
+<meta property="og:image" content="https://cable-heist.github.io/banner.png">
+<meta property="og:url" content="https://cable-heist.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<style>
+:root{color-scheme:dark;--ink:#2a1b3d;--cream:#f3e4d2;--yel:#ffc247;--teal:#91cec5;--mint:#5cd6b4;--coral:#ef6262}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#1b1e3e;color:var(--cream);font:500 18px/1.55 ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+img,svg,canvas{display:block}img{max-width:100%;height:auto}
+a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:4px solid var(--yel);outline-offset:4px;border-radius:12px}
+p{margin:0;max-width:34em;text-wrap:pretty}
+.t{margin:0;display:flex;flex-wrap:wrap;gap:.1em .3em;font-size:clamp(38px,6.4vw,76px);color:var(--cream)}
+.t svg{height:1em;max-width:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:17;stroke-linecap:round;stroke-linejoin:round}
+.t .k{stroke:var(--ink);stroke-width:30}
+.band{position:relative;padding:clamp(64px,9vw,128px) max(6vw,22px)}
+.in{position:relative;z-index:2;max-width:1160px;margin:auto}
+.head{display:grid;gap:22px}
+/* first screen */
+#top{position:relative;height:100svh;min-height:600px;max-height:1000px;background:#46548f;overflow:hidden}
+#game{position:absolute;inset:0;width:100%;height:100%;cursor:grab}#game.hold{cursor:grabbing}
+#top h1{position:absolute;left:0;right:0;top:clamp(20px,4.5vh,48px);margin:0;pointer-events:none}
+#top h1 img{width:min(440px,64vw,58vh);margin:auto}
+#say{position:absolute;left:0;right:0;bottom:22px;margin:auto;text-align:center;padding:0 20px;max-width:none;font-weight:700;pointer-events:none}
+#haul{position:absolute;right:max(3vw,16px);top:18px;display:flex;align-items:center;gap:10px;background:#251a38;border:3px solid #6d77b4;border-radius:99px;padding:5px 18px 5px 10px;font-weight:800;font-size:22px;pointer-events:none;font-variant-numeric:tabular-nums}
+#haul img{width:30px}
+/* the cable that runs down the page */
+#line{position:absolute;left:0;top:0;width:100%;z-index:1;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+/* dangers */
+#mind{background:#6b2f55}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,5vw,72px);margin-top:clamp(40px,6vw,80px)}
+.three>div{display:grid;gap:10px;align-content:start}
+.three .pic{height:clamp(130px,17vw,210px);display:flex;align-items:center}
+.three .pic>*{height:100%;width:auto}
+.three b{font-size:26px;line-height:1.2;color:#fff}
+#saw{animation:spin 2.4s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
+#beam{animation:beam 3.2s steps(1) infinite}@keyframes beam{0%,68%{opacity:1}69%,100%{opacity:.12}}
+/* courses */
+#courses{background:#20566a}
+.shots{display:flex;gap:clamp(16px,2.4vw,30px);margin-top:clamp(40px,6vw,72px);justify-content:center}
+.shots img{width:calc(20% - 24px);border-radius:clamp(12px,2.2vw,26px);box-shadow:0 0 0 5px var(--ink),0 18px 0 -2px #17404f}
+.shots img:nth-child(2n){margin-top:44px}
+/* hats */
+#hats{background:#7f63b8}
+.dress{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,80px);align-items:center}
+#big{width:100%;max-width:440px;margin:auto;filter:drop-shadow(0 22px 0 #6a50a0)}
+.rack{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-top:30px}
+.rack button{aspect-ratio:1;border:4px solid transparent;border-radius:18px;background:#69509f;padding:0;overflow:hidden;cursor:pointer}
+.rack img{width:128%;max-width:none;margin:-6% 0 0 -14%}
+.rack button:hover{background:#5c4590}.rack button[aria-pressed=true]{border-color:var(--yel);background:#58418c}
+.pop{animation:pop .32s cubic-bezier(.3,1.7,.5,1)}@keyframes pop{0%{transform:scale(.93,1.05)}}
+/* daily */
+#daily{background:var(--yel);color:var(--ink)}
+#daily .t{color:#fff7ea}
+.day{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(28px,5vw,80px);align-items:center}
+#clock{font-size:clamp(44px,8vw,96px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.day img{width:min(360px,70%);margin:auto}
+/* end */
+#join{background:#1b1e3e;padding-bottom:clamp(40px,5vw,64px)}
+.go{display:inline-block;justify-self:start;background:var(--mint);color:var(--ink);font-weight:800;font-size:22px;text-decoration:none;padding:16px 34px;border-radius:22px;border:4px solid var(--ink);box-shadow:0 7px 0 #2c8a72;transition:transform .1s,box-shadow .1s}
+.go:hover{transform:translateY(2px);box-shadow:0 5px 0 #2c8a72}.go:active{transform:translateY(7px);box-shadow:none}
+footer{display:flex;flex-wrap:wrap;gap:12px 34px;margin-top:clamp(120px,15vw,190px);font-size:16px}
+footer a,footer span{padding:8px 0}footer span:first-child{margin-right:auto}
+@media(max-width:760px){
+ .three{grid-template-columns:1fr;gap:44px}.three>div{grid-template-columns:110px 1fr;column-gap:22px}.three .pic{height:110px;grid-row:1/3;justify-content:center}.three .pic>*{height:auto;width:100%;max-height:100%;object-fit:contain}
+ .shots{overflow-x:auto;justify-content:flex-start;margin-inline:calc(-1*max(6vw,22px));padding:8px max(6vw,22px) 34px;scroll-snap-type:x mandatory}.shots img{width:62vw;max-width:270px;flex:none;scroll-snap-align:center}.shots img:nth-child(2n){margin-top:0}
+ .dress,.day{grid-template-columns:1fr}#big{max-width:270px}#say{font-size:16px;line-height:1.25;bottom:14px}.rack{gap:6px}.rack button{border-width:3px;border-radius:12px}
+ #haul{top:calc(clamp(20px,4.5vh,48px) + min(440px,64vw,58vh)*.52 + 22px);right:auto;left:50%;transform:translateX(-50%)}
+ #line path:nth-of-type(1){stroke-width:13}#line path:nth-of-type(2){stroke-width:8}#line path:nth-of-type(3){stroke-width:4}.day img{width:200px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#saw,#beam,.pop{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="g0" d="M2 50L3 39L5 29L9 19L15 12L23 8L31 8L39 12L45 19L49 29L51 39L52 50L51 61L49 71L45 81L39 88L31 92L23 92L15 88L9 81L5 71L3 61L2 55Z"/><path id="g1" d="M10 22L17 16L23 12L28 11L31 16L32 23L32 33L32 43L32 52L32 62L32 72L32 82L32 92L32 97"/><path id="g2" d="M2 26L7 18L12 12L19 8L27 7L35 8L41 12L45 19L47 28L46 37L42 46L37 54L31 62L25 70L18 78L13 85L10 91L12 95L19 96L28 97L38 97L49 97L54 97"/><path id="gA" d="M0 97L3 88L6 78L8 69L11 59L14 50L17 41L20 31L22 22L25 16L28 13L31 16L34 22L36 31L39 41L42 50L45 59L48 69L50 78L53 88L56 97M10 67L20 67L31 67L41 67L46 67"/><path id="gB" d="M4 97L4 87L4 77L4 67L4 57L4 48L4 38L4 28L5 19L7 11L12 6L19 4L27 5L34 7L40 11L44 18L45 25L44 32L39 39L33 43L24 46L15 47L4 47M26 47L33 50L40 54L45 60L48 68L48 76L45 84L39 90L31 94L22 96L13 97L4 97"/><path id="gC" d="M59 15L51 11L43 8L33 7L24 10L16 15L11 23L7 31L4 40L4 50L4 60L7 69L11 77L16 85L24 90L33 93L43 92L51 89L59 85"/><path id="gD" d="M10 92L6 85L4 77L4 67L4 57L4 48L4 38L4 28L5 19L7 11L12 6L19 5L27 6L35 10L42 16L48 23L51 32L54 41L54 50L54 59L51 68L48 77L42 84L34 90L25 93L16 94L13 93Z"/><path id="gE" d="M46 3L36 3L25 3L16 5L9 8L6 15L4 23L4 33L4 43L4 52L4 62L4 72L5 81L7 89L13 94L21 96L30 97L41 97L46 97M4 48L14 48L23 48L33 48L38 48"/><path id="gG" d="M59 15L51 11L43 8L33 7L24 10L16 15L11 23L7 31L4 40L4 50L4 60L7 69L11 78L17 85L24 90L33 93L43 92L51 89L57 83L62 76L64 69L63 63L58 60L49 58L40 58"/><path id="gH" d="M4 3L4 13L4 23L4 33L4 43L4 52L4 62L4 72L4 82L4 92L4 97M52 3L52 13L52 23L52 33L52 43L52 52L52 62L52 72L52 82L52 92L52 97M4 49L14 49L23 49L33 49L42 49L52 49"/><path id="gI" d="M4 3L4 13L4 23L4 33L4 43L4 52L4 62L4 72L4 82L4 92L4 97"/><path id="gL" d="M4 3L4 13L4 23L4 33L4 43L4 52L4 62L4 72L5 81L7 89L12 94L20 96L29 97L39 97L44 97"/><path id="gM" d="M2 97L3 87L3 77L4 67L5 57L5 48L6 38L6 28L7 19L9 14L11 13L14 18L18 25L22 34L26 43L30 50L34 55L38 55L42 50L46 43L50 34L54 25L58 18L61 13L63 14L65 19L66 28L66 38L67 48L67 57L68 67L69 77L69 87L70 97"/><path id="gN" d="M4 97L4 87L4 77L4 67L4 57L4 48L4 38L4 28L4 19L5 14L8 13L11 18L15 26L20 34L25 43L29 52L34 61L38 70L43 78L47 85L50 87L51 84L52 77L52 67L52 57L52 48L52 38L52 28L52 18L52 8L52 3"/><path id="gO" d="M34 7L25 9L17 13L10 20L6 27L3 36L2 45L2 55L3 64L6 73L10 80L17 87L25 91L34 93L43 91L51 87L58 80L62 73L65 64L66 55L66 45L65 36L62 27L58 20L51 13L43 9L39 7Z"/><path id="gP" d="M4 97L4 87L4 77L4 67L4 57L4 48L4 38L4 28L5 19L7 11L12 6L20 4L28 5L35 8L42 13L47 20L48 29L47 38L42 45L34 50L25 53L15 55L4 55"/><path id="gR" d="M4 97L4 87L4 77L4 67L4 57L4 48L4 38L4 28L5 19L7 11L12 6L20 4L27 5L35 8L41 13L46 20L48 28L46 36L41 43L34 48L25 51L15 53L4 53M24 53L29 62L34 71L40 79L45 88L50 97"/><path id="gS" d="M44 12L36 8L28 6L20 7L13 12L8 18L6 26L8 34L12 41L18 47L25 50L32 53L39 58L44 64L47 71L47 79L43 86L36 91L27 94L18 93L10 89L6 87"/><path id="gT" d="M0 3L10 3L21 3L31 3L42 3L52 3M26 3L26 13L26 23L26 33L26 43L26 52L26 62L26 72L26 82L26 92L26 97"/><path id="gU" d="M4 3L4 13L4 24L4 34L4 44L4 54L4 63L5 71L7 78L11 85L16 90L22 93L29 95L36 93L42 90L47 84L51 77L53 69L54 59L54 49L54 39L54 29L54 18L54 8L54 3"/><path id="gV" d="M0 3L3 12L5 22L8 31L11 41L14 50L16 59L19 69L22 78L24 84L27 87L30 84L32 78L35 69L38 59L41 50L43 41L46 31L49 22L51 12L54 3"/><path id="gY" d="M0 3L5 12L10 21L15 29L20 37L25 42L29 42L34 37L39 29L44 21L49 12L54 3M27 52L27 62L27 72L27 82L27 92L27 97"/></defs></svg>
+<svg id="line" aria-hidden="true"><image id="prize" href="art/diamond.webp" width="150" height="122"/><path stroke="#2a1b3d" stroke-width="20"/><path stroke="#3fb597" stroke-width="13"/><path stroke="#91cec5" stroke-width="7"/><image id="hook" href="art/claw.webp" width="74" height="92"/></svg>
+<header id="top">
+ <canvas id="game" aria-label="A small playable vault. Drag the claw to the loot and let go to reel it in."></canvas>
+ <h1><img src="art/logo.webp" alt="Cable Heist" width="900" height="463"></h1>
+ <div id="haul" aria-hidden="true"><img src="art/gem.webp" alt=""><span id="sum">0</span></div>
+ <p id="say">Drag the claw to the loot, then let go</p>
+</header>
+<main>
+<section class="band" id="mind"><div class="in">
+ <div class="head"><h2 class="t" aria-label="Mind the cable"><svg viewBox="0 -14 312 128" style="width:2.438em"><g class="k"><use href="#gM" x="14"/><use href="#gI" x="118"/><use href="#gN" x="156"/><use href="#gD" x="242"/></g><g><use href="#gM" x="14"/><use href="#gI" x="118"/><use href="#gN" x="156"/><use href="#gD" x="242"/></g></svg><svg viewBox="0 -14 246 128" style="width:1.922em"><g class="k"><use href="#gT" x="14"/><use href="#gH" x="100"/><use href="#gE" x="186"/></g><g><use href="#gT" x="14"/><use href="#gH" x="100"/><use href="#gE" x="186"/></g></svg><svg viewBox="0 -14 421 128" style="width:3.289em"><g class="k"><use href="#gC" x="14"/><use href="#gA" x="107"/><use href="#gB" x="197"/><use href="#gL" x="283"/><use href="#gE" x="361"/></g><g><use href="#gC" x="14"/><use href="#gA" x="107"/><use href="#gB" x="197"/><use href="#gL" x="283"/><use href="#gE" x="361"/></g></svg></h2><p>You are a small robot with a very long cable. If anything dangerous touches it, it snaps, and whatever you were carrying is gone.</p></div>
+ <div class="three">
+  <div><div class="pic"><img src="art/guard.webp" alt="A red guard robot" width="220" height="240"></div><b>Guards</b><p>They always walk the same way. Watch first, then go.</p></div>
+  <div><div class="pic"><svg viewBox="0 0 220 200" role="img" aria-label="A laser between two posts"><g id="beam"><path d="M110 40V160" stroke="#ef6262" stroke-width="34" opacity=".35"/><path d="M110 40V160" stroke="#ef6262" stroke-width="16"/><path d="M110 40V160" stroke="#fff" stroke-width="6"/></g><g fill="#ef6262" stroke="#2a1b3d" stroke-width="7"><rect x="78" y="6" width="64" height="48" rx="14"/><rect x="78" y="146" width="64" height="48" rx="14"/></g><g fill="#ffe07a"><circle cx="110" cy="30" r="9"/><circle cx="110" cy="170" r="9"/></g></svg></div><b>Lasers</b><p>Find the switch, then press it with the cable itself.</p></div>
+  <div><div class="pic"><img id="saw" src="art/saw.webp" alt="A spinning saw" width="150" height="149"></div><b>Saws</b><p>They never move. Your cable has to go the long way round.</p></div>
+ </div>
+</div></section>
+<section class="band" id="courses"><div class="in">
+ <div class="head"><h2 class="t" aria-label="100 courses"><svg viewBox="0 -14 236 128" style="width:1.844em"><g class="k"><use href="#g1" x="14"/><use href="#g0" x="80"/><use href="#g0" x="168"/></g><g><use href="#g1" x="14"/><use href="#g0" x="80"/><use href="#g0" x="168"/></g></svg><svg viewBox="0 -14 612 128" style="width:4.781em"><g class="k"><use href="#gC" x="14"/><use href="#gO" x="107"/><use href="#gU" x="209"/><use href="#gR" x="297"/><use href="#gS" x="382"/><use href="#gE" x="467"/><use href="#gS" x="547"/></g><g><use href="#gC" x="14"/><use href="#gO" x="107"/><use href="#gU" x="209"/><use href="#gR" x="297"/><use href="#gS" x="382"/><use href="#gE" x="467"/><use href="#gS" x="547"/></g></svg></h2><p>The first ones teach you the ropes. Later, the wrong key can shut a door for good, so look at the whole room before you grab anything.</p></div>
+ <div class="shots" tabindex="0" aria-label="Pictures from the game"><img src="art/shot1.webp" alt="An early course with one switch" width="480" height="841"><img src="art/shot2.webp" alt="A course with a spinning arm" width="480" height="841"><img src="art/shot3.webp" alt="A course with guards and lasers" width="480" height="841"><img src="art/shot4.webp" alt="A maze of coloured doors and keys" width="480" height="841"><img src="art/shot5.webp" alt="A course with keys and lasers" width="480" height="841"></div>
+</div></section>
+<section class="band" id="hats"><div class="in dress">
+ <img id="big" src="art/hat_wizard.webp" alt="The robot wearing a hat" width="340" height="350">
+ <div><div class="head"><h2 class="t" aria-label="21 hats"><svg viewBox="0 -14 148 128" style="width:1.156em"><g class="k"><use href="#g2" x="14"/><use href="#g1" x="102"/></g><g><use href="#g2" x="14"/><use href="#g1" x="102"/></g></svg><svg viewBox="0 -14 341 128" style="width:2.664em"><g class="k"><use href="#gH" x="14"/><use href="#gA" x="100"/><use href="#gT" x="190"/><use href="#gS" x="276"/></g><g><use href="#gH" x="14"/><use href="#gA" x="100"/><use href="#gT" x="190"/><use href="#gS" x="276"/></g></svg></h2><p>Buy them with coins from your heists. There is nothing to pay for with real money.</p></div><div class="rack"><button type="button" data-h="wizard" aria-label="Wizard" aria-pressed="true"><img src="art/hat_wizard.webp" alt="" width="340" height="350" loading="lazy"></button><button type="button" data-h="duck" aria-label="Duck" aria-pressed="false"><img src="art/hat_duck.webp" alt="" width="340" height="350" loading="lazy"></button><button type="button" data-h="frog" aria-label="Frog" aria-pressed="false"><img src="art/hat_frog.webp" alt="" width="340" height="350" loading="lazy"></button><button type="button" data-h="crown" aria-label="Crown" aria-pressed="false"><img src="art/hat_crown.webp" alt="" width="340" height="350" loading="lazy"></button><button type="button" data-h="cone" aria-label="Traffic cone" aria-pressed="false"><img src="art/hat_cone.webp" alt="" width="340" height="350" loading="lazy"></button><button type="button" data-h="pirate" aria-label="Pirate" aria-pressed="false"><img src="art/hat_pirate.webp" alt="" width="340" height="350" loading="lazy"></button><button type="button" data-h="burger" aria-label="Burger" aria-pressed="false"><img src="art/hat_burger.webp" alt="" width="340" height="350" loading="lazy"></button><button type="button" data-h="cactus" aria-label="Cactus" aria-pressed="false"><img src="art/hat_cactus.webp" alt="" width="340" height="350" loading="lazy"></button><button type="button" data-h="viking" aria-label="Viking" aria-pressed="false"><img src="art/hat_viking.webp" alt="" width="340" height="350" loading="lazy"></button><button type="button" data-h="mushroom" aria-label="Mushroom" aria-pressed="false"><img src="art/hat_mushroom.webp" alt="" width="340" height="350" loading="lazy"></button><button type="button" data-h="chef" aria-label="Chef" aria-pressed="false"><img src="art/hat_chef.webp" alt="" width="340" height="350" loading="lazy"></button><button type="button" data-h="cowboy" aria-label="Cowboy" aria-pressed="false"><img src="art/hat_cowboy.webp" alt="" width="340" height="350" loading="lazy"></button><button type="button" data-h="party" aria-label="Party hat" aria-pressed="false"><img src="art/hat_party.webp" alt="" width="340" height="350" loading="lazy"></button><button type="button" data-h="phones" aria-label="Headphones" aria-pressed="false"><img src="art/hat_phones.webp" alt="" width="340" height="350" loading="lazy"></button><button type="button" data-h="grad" aria-label="Graduate" aria-pressed="false"><img src="art/hat_grad.webp" alt="" width="340" height="350" loading="lazy"></button><button type="button" data-h="santa" aria-label="Santa" aria-pressed="false"><img src="art/hat_santa.webp" alt="" width="340" height="350" loading="lazy"></button><button type="button" data-h="propeller" aria-label="Propeller" aria-pressed="false"><img src="art/hat_propeller.webp" alt="" width="340" height="350" loading="lazy"></button><button type="button" data-h="halo" aria-label="Halo" aria-pressed="false"><img src="art/hat_halo.webp" alt="" width="340" height="350" loading="lazy"></button><button type="button" data-h="tophat" aria-label="Top hat" aria-pressed="false"><img src="art/hat_tophat.webp" alt="" width="340" height="350" loading="lazy"></button><button type="button" data-h="beanie" aria-label="Beanie" aria-pressed="false"><img src="art/hat_beanie.webp" alt="" width="340" height="350" loading="lazy"></button><button type="button" data-h="present" aria-label="Present" aria-pressed="false"><img src="art/hat_present.webp" alt="" width="340" height="350" loading="lazy"></button></div></div>
+</div></section>
+<section class="band" id="daily"><div class="in day">
+ <div class="head"><h2 class="t" aria-label="One very hard level a day"><svg viewBox="0 -14 262 128" style="width:2.047em"><g class="k"><use href="#gO" x="14"/><use href="#gN" x="116"/><use href="#gE" x="202"/></g><g><use href="#gO" x="14"/><use href="#gN" x="116"/><use href="#gE" x="202"/></g></svg><svg viewBox="0 -14 335 128" style="width:2.617em"><g class="k"><use href="#gV" x="14"/><use href="#gE" x="102"/><use href="#gR" x="182"/><use href="#gY" x="267"/></g><g><use href="#gV" x="14"/><use href="#gE" x="102"/><use href="#gR" x="182"/><use href="#gY" x="267"/></g></svg><svg viewBox="0 -14 345 128" style="width:2.695em"><g class="k"><use href="#gH" x="14"/><use href="#gA" x="100"/><use href="#gR" x="190"/><use href="#gD" x="275"/></g><g><use href="#gH" x="14"/><use href="#gA" x="100"/><use href="#gR" x="190"/><use href="#gD" x="275"/></g></svg><svg viewBox="0 -14 398 128" style="width:3.109em"><g class="k"><use href="#gL" x="14"/><use href="#gE" x="92"/><use href="#gV" x="172"/><use href="#gE" x="260"/><use href="#gL" x="340"/></g><g><use href="#gL" x="14"/><use href="#gE" x="92"/><use href="#gV" x="172"/><use href="#gE" x="260"/><use href="#gL" x="340"/></g></svg><svg viewBox="0 -14 84 128" style="width:0.656em"><g class="k"><use href="#gA" x="14"/></g><g><use href="#gA" x="14"/></g></svg><svg viewBox="0 -14 262 128" style="width:2.047em"><g class="k"><use href="#gD" x="14"/><use href="#gA" x="104"/><use href="#gY" x="194"/></g><g><use href="#gD" x="14"/><use href="#gA" x="104"/><use href="#gY" x="194"/></g></svg></h2><p>Everybody gets the same one, with no hints and no skipping. The game shows how many players have solved it. The next one opens in:</p><div id="clock" role="timer">00:00:00</div></div>
+ <img src="art/hunter.webp" alt="A pink robot with two big ears" width="230" height="201">
+</div></section>
+<section class="band" id="join"><div class="in">
+ <div class="head"><h2 class="t" aria-label="Coming to google play"><svg viewBox="0 -14 520 128" style="width:4.063em"><g class="k"><use href="#gC" x="14"/><use href="#gO" x="107"/><use href="#gM" x="209"/><use href="#gI" x="313"/><use href="#gN" x="351"/><use href="#gG" x="437"/></g><g><use href="#gC" x="14"/><use href="#gO" x="107"/><use href="#gM" x="209"/><use href="#gI" x="313"/><use href="#gN" x="351"/><use href="#gG" x="437"/></g></svg><svg viewBox="0 -14 182 128" style="width:1.422em"><g class="k"><use href="#gT" x="14"/><use href="#gO" x="100"/></g><g><use href="#gT" x="14"/><use href="#gO" x="100"/></g></svg><svg viewBox="0 -14 563 128" style="width:4.398em"><g class="k"><use href="#gG" x="14"/><use href="#gO" x="117"/><use href="#gO" x="219"/><use href="#gG" x="321"/><use href="#gL" x="425"/><use href="#gE" x="503"/></g><g><use href="#gG" x="14"/><use href="#gO" x="117"/><use href="#gO" x="219"/><use href="#gG" x="321"/><use href="#gL" x="425"/><use href="#gE" x="503"/></g></svg><svg viewBox="0 -14 336 128" style="width:2.625em"><g class="k"><use href="#gP" x="14"/><use href="#gL" x="100"/><use href="#gA" x="178"/><use href="#gY" x="268"/></g><g><use href="#gP" x="14"/><use href="#gL" x="100"/><use href="#gA" x="178"/><use href="#gY" x="268"/></g></svg></h2><p>Cable Heist is being tested on Android phones right now. Want to play before everybody else? Write to us and we'll send you the link.</p><a class="go" href="mailto:cableheist@gmail.com?subject=I%20want%20to%20test%20Cable%20Heist">Ask to test it</a></div>
+ <footer><span>Made by Not Otto</span><a href="mailto:cableheist@gmail.com">cableheist@gmail.com</a><a href="privacy.html">Privacy policy</a></footer>
+</div></section>
+</main>
+<script src="play.js"></script>
+</body>
+</html>
